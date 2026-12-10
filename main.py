@@ -13,6 +13,7 @@ def load_games():
 
                 if isinstance(games, list):
                     valid_games = []
+                    seen_ids = []
 
                     required_fields = ["id", "title", "platform", "genre", "status"]
 
@@ -31,26 +32,30 @@ def load_games():
 
                             is_valid = True
 
-                            # Check required fields
                             for field in required_fields:
                                 if field not in game:
                                     print(f"Missing field: {field}")
                                     is_valid = False
-
-                            # Check data types
                             if is_valid:
                                 for field, expected_type in expected_types.items():
-                                    if not isinstance(game[field], expected_type):
+                                    if field == "id":
+                                        if type(game[field]) is not int or game[field] <= 0:
+                                            print("Invalid ID! ID must be a positive integer.")
+                                            is_valid = False
+
+                                    elif not isinstance(game[field], expected_type):
                                         print(f"Invalid type for {field}! Expected {expected_type.__name__}.")
                                         is_valid = False
-
-                            # Check allowed status values
                             if is_valid:
                                 if game["status"] not in allowed_statuses:
                                     print(f"Invalid status: {game['status']}")
                                     is_valid = False
-
-                            # Accept or reject game
+                            if is_valid:
+                                            if game["id"] in seen_ids:
+                                                print(f"Duplicate ID found: {game['id']}")
+                                                is_valid = False
+                                            else:
+                                                seen_ids.append(game["id"])
                             if is_valid:
                                 valid_games.append(game)
                             else:
@@ -58,6 +63,8 @@ def load_games():
 
                         else:
                             print("Invalid game entry! Expected a dictionary.")
+
+                    save_games(valid_games)
 
                     return valid_games
 

@@ -8,8 +8,66 @@ GAMES_FILE = os.path.join(DATA_DIR, "games.json")
 def load_games():
     if os.path.exists(GAMES_FILE):
         with open(GAMES_FILE, "r") as file:
-            games = json.load(file)
-        return games
+            try:
+                games = json.load(file)
+
+                if isinstance(games, list):
+                    valid_games = []
+
+                    required_fields = ["id", "title", "platform", "genre", "status"]
+
+                    expected_types = {
+                        "id": int,
+                        "title": str,
+                        "platform": str,
+                        "genre": str,
+                        "status": str
+                    }
+
+                    allowed_statuses = ["Backlog", "Playing", "Completed", "Dropped"]
+
+                    for game in games:
+                        if isinstance(game, dict):
+
+                            is_valid = True
+
+                            # Check required fields
+                            for field in required_fields:
+                                if field not in game:
+                                    print(f"Missing field: {field}")
+                                    is_valid = False
+
+                            # Check data types
+                            if is_valid:
+                                for field, expected_type in expected_types.items():
+                                    if not isinstance(game[field], expected_type):
+                                        print(f"Invalid type for {field}! Expected {expected_type.__name__}.")
+                                        is_valid = False
+
+                            # Check allowed status values
+                            if is_valid:
+                                if game["status"] not in allowed_statuses:
+                                    print(f"Invalid status: {game['status']}")
+                                    is_valid = False
+
+                            # Accept or reject game
+                            if is_valid:
+                                valid_games.append(game)
+                            else:
+                                print("Invalid game entry! Game rejected.")
+
+                        else:
+                            print("Invalid game entry! Expected a dictionary.")
+
+                    return valid_games
+
+                else:
+                    print("Invalid data format! Expected a list.")
+                    return []
+
+            except json.JSONDecodeError:
+                print("Invalid or empty JSON file.")
+                return []
     else:
         return []
 

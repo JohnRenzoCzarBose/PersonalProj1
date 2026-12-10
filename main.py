@@ -1,5 +1,17 @@
-
+import json
 import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.path.join(BASE_DIR, "data")
+GAMES_FILE = os.path.join(DATA_DIR, "games.json")
+
+def load_games():
+    if os.path.exists(GAMES_FILE):
+        with open(GAMES_FILE, "r") as file:
+            games = json.load(file)
+        return games
+    else:
+        return []
 
 def clear_terminal():
     os.system('cls' if os.name == 'nt' else 'clear')
@@ -38,7 +50,7 @@ def get_valid_input(prompt):
         print("Input cannot be empty! Please try again.")
 
 def main():
-    games = []
+    games = load_games()
 
     while True:
         clear_terminal()

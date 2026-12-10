@@ -4,10 +4,41 @@ import os
 def clear_terminal():
     os.system('cls' if os.name == 'nt' else 'clear')
 
+def get_game_status(current_status=None):
+    statuses = ["Backlog", "Playing", "Completed", "Dropped"]
+
+    while True:
+        print("\n===== GAME STATUS =====")
+
+        for i, status in enumerate(statuses, 1):
+            print(f"{i}. {status}")
+
+        if current_status:
+            print(f"Current Status: {current_status}")
+
+        print("Type CANCEL to cancel.")
+
+        choice = input("Select game status (1-4): ").strip()
+
+        if choice.upper() == "CANCEL":
+            return None
+
+        if choice in ["1", "2", "3", "4"]:
+            return statuses[int(choice) - 1]
+
+        print("\nInvalid selection! Please choose 1-4 or CANCEL.")
+
+def get_valid_input(prompt):
+    while True:
+        value = input(prompt).strip()
+
+        if value:
+            return value
+
+        print("Input cannot be empty! Please try again.")
 
 def main():
     games = []
-    next_id = 1
 
     while True:
         clear_terminal()
@@ -25,11 +56,15 @@ def main():
         if choice == "1":
             print("\nAdding Game")
 
-            title = input("Enter game title: ")
-            platform = input("Enter platform: ")
-            genre = input("Enter genre: ")
-            status = input("Enter status: ")
+            title = get_valid_input("Enter game title: ")
+            platform = get_valid_input("Enter platform: ")
+            genre = get_valid_input("Enter genre: ")
+            status = get_game_status()
 
+            if status is None:
+                print("\nGame addition cancelled.")
+                input("\nPress Enter to continue...")
+                continue
 
             used_ids = [game["id"] for game in games]
 
@@ -120,7 +155,6 @@ def main():
                 print("Leave blank to keep the current value.")
                 print("Type CANCEL at any time to cancel the update.")
 
-                # Store original values in case the user cancels
                 original_game = selected_game.copy()
 
                 print(f"\nCurrent Title: {selected_game['title']}")
@@ -156,15 +190,16 @@ def main():
                     selected_game["genre"] = new_genre
 
                 print(f"\nCurrent Status: {selected_game['status']}")
-                new_status = input("Enter new status: ")
+                print("Select a new status below.")
 
-                if new_status.strip().upper() == "CANCEL":
+                new_status = get_game_status(selected_game['status'])
+
+                if new_status is None:
                     selected_game.update(original_game)
                     print("\nUpdate cancelled. No changes were saved.")
                     break
 
-                if new_status.strip():
-                    selected_game["status"] = new_status
+                selected_game["status"] = new_status
 
                 print("\n===== UPDATE SUCCESSFUL =====")
                 print("Game details have been updated successfully!")
@@ -204,8 +239,24 @@ def main():
                                 break
 
                         if selected_game:
-                            games.remove(selected_game)
-                            print("\nGame removed successfully!")
+                            print("\n===== CONFIRM GAME REMOVAL =====")
+                            print(f"Game: {selected_game['title']}")
+                            print(f"Platform: {selected_game['platform']}")
+
+                            confirmation = input(
+                                "\nAre you sure you want to remove this game? (Y/N): "
+                            ).strip().upper()
+
+                            if confirmation == "Y":
+                                games.remove(selected_game)
+                                print("\nGame removed successfully!")
+
+                            elif confirmation == "N":
+                                print("\nGame removal cancelled.")
+
+                            else:
+                                print("\nInvalid confirmation. Game was not removed.")
+
                         else:
                             print("\nGame not found!")
 

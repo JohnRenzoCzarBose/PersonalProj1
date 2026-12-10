@@ -13,6 +13,10 @@ def load_games():
     else:
         return []
 
+def save_games(games):
+    with open(GAMES_FILE, "w") as file:
+        json.dump(games, file, indent=4)
+
 def clear_terminal():
     os.system('cls' if os.name == 'nt' else 'clear')
 
@@ -94,6 +98,7 @@ def main():
             }
 
             games.append(game)
+            save_games(games)
 
             print("\nGame added successfully!")
             print(f"Game ID: {game['id']}")
@@ -212,6 +217,7 @@ def main():
                     break
 
                 selected_game["status"] = new_status
+                save_games(games)
 
                 print("\n===== UPDATE SUCCESSFUL =====")
                 print("Game details have been updated successfully!")
@@ -261,6 +267,7 @@ def main():
 
                             if confirmation == "Y":
                                 games.remove(selected_game)
+                                save_games(games)
                                 print("\nGame removed successfully!")
 
                             elif confirmation == "N":
